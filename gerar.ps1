@@ -1,22 +1,31 @@
-for ($i = 1; $i -le 6; $i++) {
+$monthsBack = 6
 
-    # até 6 meses atrás
-    $daysAgo = Get-Random -Minimum 0 -Maximum 180
+for ($m = 0; $m -lt $monthsBack; $m++) {
 
-    # horário mais humano (9h às 22h)
-    $hour = Get-Random -Minimum 9 -Maximum 22
-    $min = Get-Random -Minimum 0 -Maximum 60
-    $sec = Get-Random -Minimum 0 -Maximum 60
+    # decide quantos commits no mês (0, 1 ou 2)
+    $commitsThisMonth = Get-Random -Minimum 0 -Maximum 3
 
-    $date = (Get-Date).AddDays(-$daysAgo).ToString("yyyy-MM-dd HH:mm:ss")
+    for ($i = 0; $i -lt $commitsThisMonth; $i++) {
 
-    Add-Content -Path log.txt -Value "update $i"
+        # pega um dia aleatório dentro do mês
+        $baseDate = (Get-Date).AddMonths(-$m)
+        $daysInMonth = [DateTime]::DaysInMonth($baseDate.Year, $baseDate.Month)
+        $randomDay = Get-Random -Minimum 1 -Maximum $daysInMonth
 
-    $env:GIT_AUTHOR_DATE = $date
-    $env:GIT_COMMITTER_DATE = $date
+        # horário humano
+        $hour = Get-Random -Minimum 10 -Maximum 21
+        $min = Get-Random -Minimum 0 -Maximum 60
 
-    git add .
-    git commit -m "chore: small update"
+        $date = Get-Date -Year $baseDate.Year -Month $baseDate.Month -Day $randomDay -Hour $hour -Minute $min
+
+        Add-Content -Path log.txt -Value "update $m-$i"
+
+        $env:GIT_AUTHOR_DATE = $date.ToString("yyyy-MM-dd HH:mm:ss")
+        $env:GIT_COMMITTER_DATE = $env:GIT_AUTHOR_DATE
+
+        git add .
+        git commit -m "chore: small update"
+    }
 }
 
 git push
